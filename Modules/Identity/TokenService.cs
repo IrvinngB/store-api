@@ -1,6 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace StoreApi.Modules.Identity;
@@ -8,17 +8,13 @@ namespace StoreApi.Modules.Identity;
 /// <summary>
 /// Issues signed JWTs for authenticated users. Claims: "sub", "email", "name", "role".
 /// </summary>
-public sealed class TokenService(IConfiguration configuration)
+public sealed class TokenService(IOptions<JwtOptions> options)
 {
-    private readonly string _issuer = configuration["Jwt:Issuer"] ?? "store-api";
-    private readonly string _audience = configuration["Jwt:Audience"] ?? "store-frontend";
-    private readonly int _expiresMinutes = configuration.GetValue("Jwt:ExpiresMinutes", 120);
-    private readonly string _key = configuration["Jwt:Key"]
-        ?? throw new InvalidOperationException("Jwt:Key is not configured.");
+    private readonly JwtOptions _jwt = options.Value;
 
     public (string Token, DateTime ExpiresAtUtc) Create(User user)
     {
-        var expiresAtUtc = DateTime.UtcNow.AddMinutes(_expiresMinutes);
+        var expiresAtUtc = DateTime.UtcNow.AddMinutes(_jwt.ExpiresMinutes);
         var claims = new[]
         {
             new Claim("sub", user.Id.ToString()),
@@ -27,13 +23,11 @@ public sealed class TokenService(IConfiguration configuration)
             new Claim("role", user.Role),
         };
 
-        var credentials = new SigningCredentials(
-            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_key)),
-            SecurityAlgorithms.HmacSha256);
+        var credentials = new SigningCredentials(_jwt.CreateSigningKey(), SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
-            issuer: _issuer,
-            audience: _audience,
+            issuer: _jwt.Issuer,
+            audience: _jwt.Audience,
             claims: claims,
             expires: expiresAtUtc,
             signingCredentials: credentials);
