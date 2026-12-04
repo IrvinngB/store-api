@@ -15,6 +15,9 @@ using StoreApi.Shared.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Every error response, expected or not, uses RFC 9457 problem details (application/problem+json).
+builder.Services.AddProblemDetails();
+
 builder.Services.AddSingleton<DbConnectionFactory>();
 builder.Services.AddSingleton<DatabaseInitializer>();
 builder.Services.AddSingleton<RequestLogStore>();
@@ -43,6 +46,10 @@ if (app.Configuration.GetValue("Database:InitializeOnStartup", false))
 {
     await databaseInitializer.InitializeAsync();
 }
+
+// Unhandled exceptions become a 500 problem without internals; empty 401/403/404s get a problem body.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 app.UseAuthentication();
 app.UseAuthorization();

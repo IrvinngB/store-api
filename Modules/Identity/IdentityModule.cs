@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using StoreApi.Shared.Security;
+using StoreApi.Shared.Http;
 
 namespace StoreApi.Modules.Identity;
 
@@ -60,7 +61,7 @@ public static class IdentityModule
             var validationError = ValidateUserInput(request.Name, request.Email, request.Password);
             if (validationError is not null)
             {
-                return Results.BadRequest(new { error = validationError });
+                return ApiProblem.BadRequest(validationError);
             }
 
             var (user, error) = await repo.CreateUserAsync(
@@ -71,7 +72,7 @@ public static class IdentityModule
 
             if (error is not null)
             {
-                return Results.Conflict(new { error });
+                return ApiProblem.Conflict(error);
             }
 
             return Results.Created("/api/auth/me", tokens.ToAuthResponse(user!));
@@ -81,13 +82,13 @@ public static class IdentityModule
         {
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
             {
-                return Results.BadRequest(new { error = "Email and password are required." });
+                return ApiProblem.BadRequest("Email and password are required.");
             }
 
             var user = await repo.GetUserByEmailAsync(request.Email.Trim().ToLowerInvariant());
             if (user is null || !PasswordService.Verify(request.Password, user.PasswordHash))
             {
-                return Results.Json(new { error = "Invalid email or password." }, statusCode: StatusCodes.Status401Unauthorized);
+                return ApiProblem.Unauthorized("Invalid email or password.");
             }
 
             return Results.Ok(tokens.ToAuthResponse(user));
@@ -103,7 +104,7 @@ public static class IdentityModule
         {
             if (string.IsNullOrWhiteSpace(request.Name))
             {
-                return Results.BadRequest(new { error = "Name is required." });
+                return ApiProblem.BadRequest("Name is required.");
             }
 
             var updated = await repo.UpdateUserProfileAsync(principal.CurrentUserId(), request);
@@ -114,12 +115,12 @@ public static class IdentityModule
         {
             if (string.IsNullOrEmpty(request.CurrentPassword) || string.IsNullOrEmpty(request.NewPassword))
             {
-                return Results.BadRequest(new { error = "Current and new password are required." });
+                return ApiProblem.BadRequest("Current and new password are required.");
             }
 
             if (request.NewPassword.Length < 8)
             {
-                return Results.BadRequest(new { error = "New password must be at least 8 characters." });
+                return ApiProblem.BadRequest("New password must be at least 8 characters.");
             }
 
             var user = await repo.GetUserByIdAsync(principal.CurrentUserId());
@@ -130,7 +131,7 @@ public static class IdentityModule
 
             if (!PasswordService.Verify(request.CurrentPassword, user.PasswordHash))
             {
-                return Results.BadRequest(new { error = "Current password is incorrect." });
+                return ApiProblem.BadRequest("Current password is incorrect.");
             }
 
             await repo.UpdateUserPasswordAsync(user.Id, PasswordService.Hash(request.NewPassword));
@@ -146,12 +147,12 @@ public static class IdentityModule
             var validationError = ValidateUserInput(request.Name, request.Email, request.Password);
             if (validationError is not null)
             {
-                return Results.BadRequest(new { error = validationError });
+                return ApiProblem.BadRequest(validationError);
             }
 
             if (!Roles.IsValid(request.Role))
             {
-                return Results.BadRequest(new { error = $"Role must be one of: {string.Join(", ", Roles.All)}." });
+                return ApiProblem.BadRequest($"Role must be one of: {string.Join(", ", Roles.All)}.");
             }
 
             var (user, error) = await repo.CreateUserAsync(
@@ -162,7 +163,7 @@ public static class IdentityModule
 
             if (error is not null)
             {
-                return Results.Conflict(new { error });
+                return ApiProblem.Conflict(error);
             }
 
             return Results.Created($"/api/users/{user!.Id}", user.ToDto());
@@ -172,13 +173,13 @@ public static class IdentityModule
         {
             if (!Roles.IsValid(request.Role))
             {
-                return Results.BadRequest(new { error = $"Role must be one of: {string.Join(", ", Roles.All)}." });
+                return ApiProblem.BadRequest($"Role must be one of: {string.Join(", ", Roles.All)}.");
             }
 
             var normalizedRole = Roles.Normalize(request.Role);
             if (id == principal.CurrentUserId() && normalizedRole != Roles.Admin)
             {
-                return Results.BadRequest(new { error = "You cannot remove your own admin role." });
+                return ApiProblem.BadRequest("You cannot remove your own admin role.");
             }
 
             var (updated, notFound) = await repo.UpdateUserRoleAsync(id, normalizedRole);

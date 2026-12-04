@@ -14,7 +14,7 @@ public static class BackofficeModule
 
     public static IEndpointRouteBuilder MapBackofficeEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/health", async (BackofficeRepository repo) =>
+        app.MapGet("/health", async (BackofficeRepository repo, ILoggerFactory loggerFactory) =>
         {
             try
             {
@@ -33,7 +33,9 @@ public static class BackofficeModule
             }
             catch (Exception ex)
             {
-                return Results.Problem(detail: ex.Message, statusCode: StatusCodes.Status503ServiceUnavailable);
+                // Public endpoint: log the cause, never echo it (connection errors can reveal hosts/users).
+                loggerFactory.CreateLogger("StoreApi.Health").LogError(ex, "Health check failed.");
+                return Results.Problem(detail: "Database is unavailable.", statusCode: StatusCodes.Status503ServiceUnavailable);
             }
         });
 

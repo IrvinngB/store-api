@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using StoreApi.Modules.Identity;
 using StoreApi.Shared.Security;
+using StoreApi.Shared.Http;
 
 namespace StoreApi.Modules.Catalog;
 
@@ -25,13 +26,13 @@ public static class CatalogModule
         {
             if (string.IsNullOrWhiteSpace(request.Name))
             {
-                return Results.BadRequest(new { error = "Name is required." });
+                return ApiProblem.BadRequest("Name is required.");
             }
 
             var (created, error) = await repo.CreateCategoryAsync(request);
             if (error is not null)
             {
-                return Results.Conflict(new { error });
+                return ApiProblem.Conflict(error);
             }
 
             return Results.Created($"/api/categories/{created!.Id}", created);
@@ -41,7 +42,7 @@ public static class CatalogModule
         {
             if (string.IsNullOrWhiteSpace(request.Name))
             {
-                return Results.BadRequest(new { error = "Name is required." });
+                return ApiProblem.BadRequest("Name is required.");
             }
 
             var (updated, notFound, error) = await repo.UpdateCategoryAsync(id, request);
@@ -50,7 +51,7 @@ public static class CatalogModule
                 return Results.NotFound();
             }
 
-            return error is not null ? Results.Conflict(new { error }) : Results.Ok(updated);
+            return error is not null ? ApiProblem.Conflict(error) : Results.Ok(updated);
         }).RequireAuthorization("CatalogManager");
 
         categories.MapDelete("/{id:int}", async (int id, CatalogRepository repo) =>
@@ -58,7 +59,7 @@ public static class CatalogModule
             var (deleted, error) = await repo.DeleteCategoryAsync(id);
             if (error is not null)
             {
-                return Results.Conflict(new { error });
+                return ApiProblem.Conflict(error);
             }
 
             return deleted ? Results.NoContent() : Results.NotFound();
@@ -77,13 +78,13 @@ public static class CatalogModule
             var validationError = ValidateProductInput(request.CategoryId, request.Name, request.Sku, request.Price, request.Stock);
             if (validationError is not null)
             {
-                return Results.BadRequest(new { error = validationError });
+                return ApiProblem.BadRequest(validationError);
             }
 
             var (created, error) = await repo.CreateProductAsync(request);
             if (error is not null)
             {
-                return Results.BadRequest(new { error });
+                return ApiProblem.BadRequest(error);
             }
 
             return Results.Created($"/api/products/{created!.Id}", created);
@@ -94,7 +95,7 @@ public static class CatalogModule
             var validationError = ValidateProductInput(request.CategoryId, request.Name, request.Sku, request.Price, request.Stock);
             if (validationError is not null)
             {
-                return Results.BadRequest(new { error = validationError });
+                return ApiProblem.BadRequest(validationError);
             }
 
             var (updated, notFound, error) = await repo.UpdateProductAsync(id, request);
@@ -103,7 +104,7 @@ public static class CatalogModule
                 return Results.NotFound();
             }
 
-            return error is not null ? Results.BadRequest(new { error }) : Results.Ok(updated);
+            return error is not null ? ApiProblem.BadRequest(error) : Results.Ok(updated);
         }).RequireAuthorization("CatalogManager");
 
         products.MapDelete("/{id:int}", async (int id, CatalogRepository repo) =>
@@ -111,7 +112,7 @@ public static class CatalogModule
             var (deleted, error) = await repo.DeleteProductAsync(id);
             if (error is not null)
             {
-                return Results.Conflict(new { error });
+                return ApiProblem.Conflict(error);
             }
 
             return deleted ? Results.NoContent() : Results.NotFound();
@@ -134,7 +135,7 @@ public static class CatalogModule
                 return Results.NotFound();
             }
 
-            return error is not null ? Results.BadRequest(new { error }) : Results.Ok(review);
+            return error is not null ? ApiProblem.BadRequest(error) : Results.Ok(review);
         }).RequireAuthorization();
 
         products.MapDelete("/{id:int}/reviews/{reviewId:int}", async (int id, int reviewId, ClaimsPrincipal principal, CatalogRepository repo) =>

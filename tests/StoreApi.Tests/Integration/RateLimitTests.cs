@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using StoreApi.Modules.Identity;
 using StoreApi.Tests.Infrastructure;
@@ -12,8 +13,6 @@ namespace StoreApi.Tests.Integration;
 public class RateLimitTests(StoreApiFactory factory)
 {
     private const int Limit = 3;
-
-    private sealed record ErrorBody(string Error);
 
     // A fresh host per test gives a fresh limiter, with a limit low enough to hit quickly.
     private WebApplicationFactory<Program> WithLowLimit() =>
@@ -37,8 +36,8 @@ public class RateLimitTests(StoreApiFactory factory)
 
         Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
         Assert.NotNull(rejected.Headers.RetryAfter?.Delta);
-        var body = await rejected.Content.ReadFromJsonAsync<ErrorBody>();
-        Assert.StartsWith("Too many requests.", body!.Error);
+        var body = await rejected.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.StartsWith("Too many requests.", body!.Detail);
 
         // The limit is shared by every /api/auth endpoint...
         var register = await client.PostAsJsonAsync("/api/auth/register",

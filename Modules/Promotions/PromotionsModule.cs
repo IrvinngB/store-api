@@ -1,3 +1,5 @@
+using StoreApi.Shared.Http;
+
 namespace StoreApi.Modules.Promotions;
 
 public static class PromotionsModule
@@ -15,7 +17,7 @@ public static class PromotionsModule
         coupons.MapGet("/validate", async (string code, decimal subtotal, PromotionsRepository repo) =>
         {
             var (result, error) = await repo.ValidateCouponAsync(code, subtotal);
-            return error is not null ? Results.BadRequest(new { error }) : Results.Ok(result);
+            return error is not null ? ApiProblem.BadRequest(error) : Results.Ok(result);
         }).RequireAuthorization();
 
         coupons.MapGet("/", async (PromotionsRepository repo) =>
@@ -25,7 +27,7 @@ public static class PromotionsModule
         {
             var (created, error) = await repo.CreateCouponAsync(request);
             return error is not null
-                ? Results.BadRequest(new { error })
+                ? ApiProblem.BadRequest(error)
                 : Results.Created($"/api/coupons/{created!.Id}", created);
         }).RequireAuthorization("CatalogManager");
 
@@ -37,7 +39,7 @@ public static class PromotionsModule
                 return Results.NotFound();
             }
 
-            return error is not null ? Results.BadRequest(new { error }) : Results.Ok(updated);
+            return error is not null ? ApiProblem.BadRequest(error) : Results.Ok(updated);
         }).RequireAuthorization("CatalogManager");
 
         coupons.MapDelete("/{id:int}", async (int id, PromotionsRepository repo) =>

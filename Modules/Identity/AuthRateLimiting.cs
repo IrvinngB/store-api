@@ -52,20 +52,25 @@ public static class AuthRateLimiting
                 });
             });
 
-            // Same { error } shape as every other API error, so the frontend can show the message as-is.
-            options.OnRejected = async (rejected, cancellationToken) =>
+            // Same problem-details shape as every other API error, so the frontend shows the detail as-is.
+            options.OnRejected = async (rejected, _) =>
             {
-                var response = rejected.HttpContext.Response;
-                var message = "Too many requests. Please try again later.";
+                var httpContext = rejected.HttpContext;
+                var detail = "Too many requests. Please try again later.";
 
                 if (rejected.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
                 {
                     var seconds = (int)Math.Ceiling(retryAfter.TotalSeconds);
-                    response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
-                    message = $"Too many requests. Try again in {seconds} seconds.";
+                    httpContext.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
+                    detail = $"Too many requests. Try again in {seconds} seconds.";
                 }
 
-                await response.WriteAsJsonAsync(new { error = message }, cancellationToken);
+                httpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                await httpContext.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
+                {
+                    HttpContext = httpContext,
+                    ProblemDetails = { Status = StatusCodes.Status429TooManyRequests, Detail = detail },
+                });
             };
         });
 

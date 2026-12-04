@@ -16,6 +16,8 @@ public sealed class StoreApiFactory : WebApplicationFactory<Program>, IAsyncLife
 {
     private const string DefaultServer = "Server=127.0.0.1;Port=3306;User=root;Password=root;";
 
+    public const string JwtKey = "test-signing-key-that-is-at-least-32-characters-long";
+
     public const string AdminEmail = "admin@store.local";
     // Deliberately different from the demo values, so a passing admin login proves config is honored.
     public const string AdminPassword = "Test-admin-password-1";
@@ -38,7 +40,7 @@ public sealed class StoreApiFactory : WebApplicationFactory<Program>, IAsyncLife
 
         // UseSetting feeds host configuration, which Program reads while registering services.
         builder.UseSetting("ConnectionStrings:DefaultConnection", _connectionString);
-        builder.UseSetting("Jwt:Key", "test-signing-key-that-is-at-least-32-characters-long");
+        builder.UseSetting("Jwt:Key", JwtKey);
         builder.UseSetting("Database:InitializeOnStartup", "true");
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("Seed:DemoPassword", "Demo-test-password-1");

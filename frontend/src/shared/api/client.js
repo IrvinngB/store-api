@@ -16,7 +16,8 @@ export async function request(path, { method = 'GET', body, token } = {}) {
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
-    const error = new Error(data?.error ?? `Error ${response.status} en ${method} ${path}`)
+    // The API answers errors with RFC 9457 problem details; "detail" holds the user-facing message.
+    const error = new Error(data?.detail ?? `Error ${response.status} en ${method} ${path}`)
     error.status = response.status
     error.path = path
     throw error

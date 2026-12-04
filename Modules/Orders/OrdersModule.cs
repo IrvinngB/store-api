@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using StoreApi.Modules.Identity;
 using StoreApi.Shared.Security;
+using StoreApi.Shared.Http;
 
 namespace StoreApi.Modules.Orders;
 
@@ -36,7 +37,7 @@ public static class OrdersModule
             int? scope = principal.IsDelivery() ? null : principal.CurrentUserId();
             return await repo.GetOrderAsync(id, scope) is { } order
                 ? Results.Ok(order)
-                : Results.NotFound(new { error = $"Order #{id} was not found." });
+                : ApiProblem.NotFound($"Order #{id} was not found.");
         });
 
         orders.MapPost("/", async (CreateOrderRequest request, ClaimsPrincipal principal, OrdersRepository repo) =>
@@ -44,7 +45,7 @@ public static class OrdersModule
             var (order, error) = await repo.CreateOrderAsync(request, principal.CurrentUserId());
             if (error is not null)
             {
-                return Results.BadRequest(new { error });
+                return ApiProblem.BadRequest(error);
             }
 
             return Results.Created($"/api/orders/{order!.Id}", order);
@@ -55,10 +56,10 @@ public static class OrdersModule
             var (order, notFound, error) = await repo.CancelOrderAsync(id, principal.CurrentUserId());
             if (notFound)
             {
-                return Results.NotFound(new { error = $"Order #{id} was not found." });
+                return ApiProblem.NotFound($"Order #{id} was not found.");
             }
 
-            return error is not null ? Results.BadRequest(new { error }) : Results.Ok(order);
+            return error is not null ? ApiProblem.BadRequest(error) : Results.Ok(order);
         });
 
         orders.MapPatch("/{id:int}/delivery", async (
@@ -81,10 +82,10 @@ public static class OrdersModule
 
             if (notFound)
             {
-                return Results.NotFound(new { error = $"Order #{id} was not found." });
+                return ApiProblem.NotFound($"Order #{id} was not found.");
             }
 
-            return error is not null ? Results.BadRequest(new { error }) : Results.Ok(order);
+            return error is not null ? ApiProblem.BadRequest(error) : Results.Ok(order);
         }).RequireAuthorization("Delivery");
 
         orders.MapPatch("/{id:int}/status", async (int id, UpdateOrderStatusRequest request, OrdersRepository repo) =>
@@ -92,16 +93,16 @@ public static class OrdersModule
             var (order, notFound, error) = await repo.UpdateOrderStatusAsync(id, request.Status);
             if (notFound)
             {
-                return Results.NotFound(new { error = $"Order #{id} was not found." });
+                return ApiProblem.NotFound($"Order #{id} was not found.");
             }
 
-            return error is not null ? Results.BadRequest(new { error }) : Results.Ok(order);
+            return error is not null ? ApiProblem.BadRequest(error) : Results.Ok(order);
         }).RequireAuthorization("Staff");
 
         orders.MapDelete("/{id:int}", async (int id, OrdersRepository repo) =>
             await repo.DeleteOrderAsync(id)
                 ? Results.NoContent()
-                : Results.NotFound(new { error = $"Order #{id} was not found." }))
+                : ApiProblem.NotFound($"Order #{id} was not found."))
             .RequireAuthorization("Admin");
 
         return app;
