@@ -24,6 +24,8 @@ public sealed class StoreApiFactory : WebApplicationFactory<Program>, IAsyncLife
 
     private readonly string _connectionString;
 
+    public string ConnectionString => _connectionString;
+
     public StoreApiFactory()
     {
         var server = Environment.GetEnvironmentVariable("STOREAPI_TEST_MYSQL") ?? DefaultServer;

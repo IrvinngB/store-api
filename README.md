@@ -16,13 +16,13 @@ El backend está particionado por dominios de negocio desacoplados bajo `Modules
 - `Modules/Promotions`: Motor de cupones de descuento (`percent` y `fixed`) con validación de monto mínimo.
 - `Modules/Orders`: Checkout transaccional con bloqueo pesimista de stock (`FOR UPDATE`), aplicación atómica de cupones, seguimiento de estados y cancelación con devolución de stock.
 - `Modules/Backoffice`: Métricas ejecutivas en tiempo real (`/api/admin/summary`) y healthcheck (`/health`).
-- `Data/`: Inicializador idempotente, migraciones automáticas de columnas y seed completo ([SeedData.cs](./Data/SeedData.cs) / [schema.sql](./schema.sql)).
+- `Data/`: Migraciones SQL versionadas en [`Data/Migrations`](./Data/Migrations) (única fuente del esquema, registradas en `schema_migrations`) y seed idempotente ([SeedData.cs](./Data/SeedData.cs)).
 
 ---
 
 ## Seed & Cuentas de Prueba
 
-Con `dotnet run -- --init-db` (o en cada arranque cuando `Database:InitializeOnStartup` es `true`, como en Development), o importando [schema.sql](./schema.sql), se cargan automáticamente **8 categorías**, **122 productos naturales/orgánicos**, **16 usuarios**, **5 cupones** (`NATURAL10`, `WELCOME10`, `TIERRA20`, `ECO15`, `ENVIOGRATIS`), **19 reseñas** y pedidos de ejemplo:
+Con `dotnet run -- --init-db` (o en cada arranque cuando `Database:InitializeOnStartup` es `true`, como en Development), se aplican las migraciones pendientes y se cargan automáticamente **8 categorías**, **122 productos naturales/orgánicos**, **16 usuarios**, **5 cupones** (`NATURAL10`, `WELCOME10`, `TIERRA20`, `ECO15`, `ENVIOGRATIS`), **19 reseñas** y pedidos de ejemplo:
 
 | Rol | Correo | Contraseña | Permisos principales |
 | --- | --- | --- | --- |
@@ -51,6 +51,10 @@ cd frontend
 npm install
 npm run dev
 ```
+
+### Cambios de esquema
+
+Agregá un script nuevo numerado en `Data/Migrations` (por ejemplo `0002_add_product_tags.sql`). Se aplica una sola vez por base y en orden. Nunca edites una migración que ya corrió: creá otra.
 
 ---
 
