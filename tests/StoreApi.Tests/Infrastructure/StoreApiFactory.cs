@@ -39,6 +39,7 @@ public sealed class StoreApiFactory : WebApplicationFactory<Program>, IAsyncLife
         // UseSetting feeds host configuration, which Program reads while registering services.
         builder.UseSetting("ConnectionStrings:DefaultConnection", _connectionString);
         builder.UseSetting("Jwt:Key", "test-signing-key-that-is-at-least-32-characters-long");
+        builder.UseSetting("Database:InitializeOnStartup", "true");
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("Seed:DemoPassword", "Demo-test-password-1");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");

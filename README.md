@@ -22,7 +22,7 @@ El backend está particionado por dominios de negocio desacoplados bajo `Modules
 
 ## Seed & Cuentas de Prueba
 
-Al iniciar la API (o ejecutando `dotnet run -- --init-db` / importando [schema.sql](./schema.sql)), se cargan automáticamente **8 categorías**, **122 productos naturales/orgánicos**, **16 usuarios**, **5 cupones** (`NATURAL10`, `WELCOME10`, `TIERRA20`, `ECO15`, `ENVIOGRATIS`), **19 reseñas** y pedidos de ejemplo:
+Con `dotnet run -- --init-db` (o en cada arranque cuando `Database:InitializeOnStartup` es `true`, como en Development), o importando [schema.sql](./schema.sql), se cargan automáticamente **8 categorías**, **122 productos naturales/orgánicos**, **16 usuarios**, **5 cupones** (`NATURAL10`, `WELCOME10`, `TIERRA20`, `ECO15`, `ENVIOGRATIS`), **19 reseñas** y pedidos de ejemplo:
 
 | Rol | Correo | Contraseña | Permisos principales |
 | --- | --- | --- | --- |

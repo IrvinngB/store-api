@@ -28,47 +28,20 @@ builder.Services.AddBackofficeModule();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+var databaseInitializer = app.Services.GetRequiredService<DatabaseInitializer>();
+
+// `dotnet run -- --init-db`: create/migrate/seed the database, then exit without serving.
+if (args.Contains("--init-db"))
 {
-    var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
-    if (args.Contains("--init-db"))
-    {
-        try
-        {
-            await initializer.InitializeAsync();
+    await databaseInitializer.InitializeAsync();
+    app.Logger.LogInformation("Database initialized.");
+    return;
+}
 
-            var backoffice = scope.ServiceProvider.GetRequiredService<BackofficeRepository>();
-            var catalog = scope.ServiceProvider.GetRequiredService<CatalogRepository>();
-            var identity = scope.ServiceProvider.GetRequiredService<IdentityRepository>();
-            var orders = scope.ServiceProvider.GetRequiredService<OrdersRepository>();
-            var promotions = scope.ServiceProvider.GetRequiredService<PromotionsRepository>();
-            var wishlist = scope.ServiceProvider.GetRequiredService<WishlistRepository>();
-
-            var summary = await backoffice.GetDashboardSummaryAsync(true);
-            var allCategories = await catalog.GetCategoriesAsync();
-            var allProducts = await catalog.GetProductsAsync();
-            var allUsers = await identity.GetUsersAsync();
-            var allOrders = await orders.GetOrdersAsync(null);
-            var customerOrders = await orders.GetOrdersAsync(allUsers.First().Id);
-            var deliveryOrders = await orders.GetDeliveryOrdersAsync();
-            var allCoupons = await promotions.GetCouponsAsync();
-            var favs = await wishlist.GetWishlistProductsAsync(allUsers.First().Id);
-
-            Console.WriteLine(
-                $"Verified all modules OK: {allCategories.Count} categories, {allProducts.Count} products, " +
-                $"{allUsers.Count} users, {allOrders.Count} orders ({customerOrders.Count} customer, {deliveryOrders.Count} delivery), " +
-                $"{allCoupons.Count} coupons, {favs.Count} wishlist items, revenue=${summary.TotalRevenue} (signed by Irvinng).");
-            return;
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Database init failed: {ex.Message}");
-            Environment.ExitCode = 1;
-            return;
-        }
-    }
-
-    await initializer.InitializeAsync();
+// Opt-in per environment: on in Development, off by default so production never migrates on boot.
+if (app.Configuration.GetValue("Database:InitializeOnStartup", false))
+{
+    await databaseInitializer.InitializeAsync();
 }
 
 app.UseAuthentication();
