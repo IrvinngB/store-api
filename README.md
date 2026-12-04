@@ -54,4 +54,23 @@ npm run dev
 
 ---
 
+## Tests
+
+```bash
+dotnet test
+```
+
+La suite vive en [`tests/StoreApi.Tests`](./tests/StoreApi.Tests) (xUnit):
+
+- `Unit/`: lógica pura (cálculo de descuentos, validación de usuarios, roles, hashing BCrypt).
+- `Integration/`: levanta la API real con `WebApplicationFactory` y valida autenticación, autorización por roles, checkout, cupones, descuento/rollback de stock y cancelaciones.
+
+Los tests de integración necesitan un MySQL accesible. Cada corrida crea una base temporal `store_test_*` y la elimina al terminar, sin tocar `store_db`. Por defecto usa `root/root` en `127.0.0.1:3306`; para otro servidor:
+
+```bash
+STOREAPI_TEST_MYSQL="Server=host;Port=3306;User=usuario;Password=clave;" dotnet test
+```
+
+---
+
 Crafted by **Irvinng**.

@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Keep sibling projects and the frontend out of the API build -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;frontend/**;.nuget/**;.local/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

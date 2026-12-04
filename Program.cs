@@ -83,3 +83,5 @@ app.MapPromotionsEndpoints();
 app.MapOrdersEndpoints();
 
 app.Run();
+
+public partial class Program;
