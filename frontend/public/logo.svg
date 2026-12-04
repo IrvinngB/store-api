@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" role="img" aria-label="VerdeRaíz · Almacén Natural by Irvinng">
+  <defs>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3c935f" />
+      <stop offset="100%" stop-color="#23633c" />
+    </linearGradient>
+    <linearGradient id="earthGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d2a064" />
+      <stop offset="100%" stop-color="#a6743a" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="48" height="48" rx="14" fill="url(#leafGrad)" />
+  <circle cx="40" cy="16" r="4" fill="url(#earthGrad)" />
+  <path
+    d="M28 43C16 36 15 21 29 11c12 10 12 24-1 32Z"
+    fill="#fffdf8"
+  />
+  <path
+    d="M28 40V20M28 29l-5-4M28 25l5-4"
+    stroke="#23633c"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <text
+    x="62"
+    y="29"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="21"
+    font-weight="800"
+    letter-spacing="-0.5"
+    fill="#20281f"
+  >
+    VerdeRaíz
+  </text>
+  <text
+    x="63"
+    y="44"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="10"
+    font-weight="600"
+    letter-spacing="1.6"
+    fill="#5f6b5c"
+  >
+    NATURAL · BY IRVINNG
+  </text>
+</svg>

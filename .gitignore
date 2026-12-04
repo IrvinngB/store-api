@@ -1,0 +1,23 @@
+# .NET build output
+bin/
+obj/
+
+# Local package caches
+.nuget/
+.local/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Local secrets
+appsettings.Development.json
+appsettings.*.local.json
+.env
+
+# OS / editors
+.DS_Store
+.vs/
+.vscode/
+.idea/
+*.user
