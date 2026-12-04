@@ -220,10 +220,27 @@ public sealed class DatabaseInitializer(IConfiguration configuration, ILogger<Da
             """);
     }
 
+    /// <summary>
+    /// Seed passwords have no built-in default: a missing value must fail loudly instead of
+    /// silently creating accounts with a well-known password.
+    /// </summary>
+    private string RequireSeedPassword(string key)
+    {
+        var value = configuration[key];
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException(
+                $"{key} is not configured but is required to seed user accounts. " +
+                "Set it in appsettings.Development.json (see appsettings.Development.example.json), " +
+                $"user-secrets, or the {key.Replace(":", "__")} environment variable.");
+        }
+
+        return value;
+    }
+
     private async Task EnsureDefaultAdminAsync(MySqlConnection conn)
     {
         var email = (configuration["Seed:AdminEmail"] ?? "admin@store.local").Trim().ToLowerInvariant();
-        var password = configuration["Seed:AdminPassword"] ?? "Admin123!";
         var name = configuration["Seed:AdminName"] ?? "Store Admin";
 
         var existingId = await conn.ExecuteScalarAsync<int?>(
@@ -234,6 +251,9 @@ public sealed class DatabaseInitializer(IConfiguration configuration, ILogger<Da
         {
             return;
         }
+
+        // Read only when the admin must be created, so an already-seeded database needs no password config.
+        var password = RequireSeedPassword("Seed:AdminPassword");
 
         await conn.ExecuteAsync(
             """
@@ -259,7 +279,7 @@ public sealed class DatabaseInitializer(IConfiguration configuration, ILogger<Da
             return;
         }
 
-        var defaultPasswordHash = PasswordService.Hash(configuration["Seed:DemoPassword"] ?? "Store123!");
+        var defaultPasswordHash = PasswordService.Hash(RequireSeedPassword("Seed:DemoPassword"));
 
         const string upsertUserSql = """
             INSERT INTO users (email, name, password_hash, role, phone, default_address, default_city, default_lat, default_lng)
