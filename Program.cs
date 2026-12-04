@@ -47,6 +47,8 @@ if (app.Configuration.GetValue("Database:InitializeOnStartup", false))
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<RequestLoggingMiddleware>();
+// After authentication (partitions by user) and logging (so 429s are recorded).
+app.UseRateLimiter();
 
 app.MapBackofficeEndpoints();
 app.MapIdentityEndpoints();

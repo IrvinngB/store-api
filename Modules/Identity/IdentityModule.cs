@@ -45,6 +45,7 @@ public static class IdentityModule
             options.AddPolicy("Admin", policy => policy.RequireRole(Roles.Admin));
         });
 
+        services.AddAuthRateLimiting(configuration);
         services.AddSingleton<TokenService>();
         services.AddScoped<IdentityRepository>();
         return services;
@@ -52,7 +53,7 @@ public static class IdentityModule
 
     public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder app)
     {
-        var auth = app.MapGroup("/api/auth");
+        var auth = app.MapGroup("/api/auth").RequireRateLimiting(AuthRateLimiting.PolicyName);
 
         auth.MapPost("/register", async (RegisterRequest request, IdentityRepository repo, TokenService tokens) =>
         {

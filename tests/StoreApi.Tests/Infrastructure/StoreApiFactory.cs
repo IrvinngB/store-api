@@ -43,6 +43,9 @@ public sealed class StoreApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("Seed:DemoPassword", "Demo-test-password-1");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
+
+        // TestServer requests share one anonymous partition; RateLimitTests lowers this on purpose.
+        builder.UseSetting("RateLimiting:Auth:PermitLimit", "10000");
     }
 
     public Task InitializeAsync()
